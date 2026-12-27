@@ -38,6 +38,6 @@ sealed class GetInitialAppDataOutput extends BaseOutput
   const factory GetInitialAppDataOutput({
     @Default(false) bool isLoggedIn,
     @Default(false) bool isDarkMode,
-    @Default(LanguageCode.en) LanguageCode languageCode,
+    @Default(LanguageCode.defaultValue) LanguageCode languageCode,
   }) = _GetInitialAppDataOutput;
 }

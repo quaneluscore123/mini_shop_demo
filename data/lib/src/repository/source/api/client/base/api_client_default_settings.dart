@@ -10,9 +10,9 @@ class ApiClientDefaultSetting {
   static const defaultSuccessResponseMapperType = SuccessResponseMapperType.dataJsonObject;
 
   // required interceptors
-  static List<Interceptor> requiredInterceptors(Dio dio) => [
+  static List<Interceptor> requiredInterceptors(Dio dio, {bool retryOnError = true}) => [
         if (kDebugMode) CustomLogInterceptor(),
         ConnectivityInterceptor(),
-        RetryOnErrorInterceptor(dio),
+        if (retryOnError) RetryOnErrorInterceptor(dio),
       ];
 }

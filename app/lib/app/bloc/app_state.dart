@@ -9,7 +9,7 @@ part 'app_state.freezed.dart';
 sealed class AppState extends BaseBlocState with _$AppState {
   const AppState._();
   const factory AppState({
-    @Default(LanguageCode.en) LanguageCode languageCode,
+    @Default(LanguageCode.defaultValue) LanguageCode languageCode,
     @Default(false) bool isLoggedIn,
     @Default(false) bool isDarkTheme,
   }) = _AppState;

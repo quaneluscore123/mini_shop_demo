@@ -9,6 +9,7 @@ class DioBuilder {
   static Dio createDio({
     BaseOptions? options,
     List<Interceptor> interceptors = const [],
+    bool retryOnError = true,
   }) {
     final dio = Dio(
       BaseOptions(
@@ -20,7 +21,7 @@ class DioBuilder {
     );
 
     final sortedInterceptors = [
-      ...ApiClientDefaultSetting.requiredInterceptors(dio),
+      ...ApiClientDefaultSetting.requiredInterceptors(dio, retryOnError: retryOnError),
       ...interceptors,
     ].sortedByDescending((element) {
       return element is BaseInterceptor ? element.priority : -1;

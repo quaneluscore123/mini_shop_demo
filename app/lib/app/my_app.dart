@@ -9,6 +9,7 @@ import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 import '../app.dart';
+import '../ui/cart/bloc/cart.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({required this.initialResource, super.key});
@@ -21,6 +22,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends BasePageState<MyApp, AppBloc> {
   final _appRouter = GetIt.instance.get<AppRouter>();
+  final _cartBloc = GetIt.instance.get<CartBloc>();
 
   @override
   bool get isAppWidget => true;
@@ -29,6 +31,7 @@ class _MyAppState extends BasePageState<MyApp, AppBloc> {
   void initState() {
     super.initState();
     bloc.add(const AppInitiated());
+    _cartBloc.add(const CartRestored());
   }
 
   @override
@@ -47,7 +50,10 @@ class _MyAppState extends BasePageState<MyApp, AppBloc> {
 
               return MediaQuery(
                 data: data.copyWith(textScaler: const TextScaler.linear(1.0)),
-                child: child ?? const SizedBox.shrink(),
+                child: BlocProvider.value(
+                  value: _cartBloc,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
             routerDelegate: _appRouter.delegate(
@@ -85,6 +91,8 @@ class _MyAppState extends BasePageState<MyApp, AppBloc> {
   List<PageRouteInfo> _mapRouteToPageRouteInfo() {
     return widget.initialResource.initialRoutes.map<PageRouteInfo>((e) {
       switch (e) {
+        case InitialAppRoute.shop:
+          return const ShopRoute();
         case InitialAppRoute.login:
           return const LoginRoute();
         case InitialAppRoute.main:

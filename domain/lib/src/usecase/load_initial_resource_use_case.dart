@@ -8,18 +8,13 @@ part 'load_initial_resource_use_case.freezed.dart';
 @Injectable()
 class LoadInitialResourceUseCase extends BaseSyncUseCase<
     LoadInitialResourceInput, LoadInitialResourceOutput> {
-  const LoadInitialResourceUseCase(this._repository);
-
-  final Repository _repository;
+  const LoadInitialResourceUseCase();
 
   @protected
   @override
   LoadInitialResourceOutput buildUseCase(LoadInitialResourceInput input) {
-    final initialRoutes = [
-      _repository.isLoggedIn ? InitialAppRoute.main : InitialAppRoute.login
-    ];
-
-    return LoadInitialResourceOutput(initialRoutes: initialRoutes);
+    // The shop is public, so it opens without going through the login screen.
+    return const LoadInitialResourceOutput(initialRoutes: [InitialAppRoute.shop]);
   }
 }
 
@@ -36,6 +31,6 @@ sealed class LoadInitialResourceOutput extends BaseOutput
   const LoadInitialResourceOutput._();
 
   const factory LoadInitialResourceOutput({
-    @Default([InitialAppRoute.main]) List<InitialAppRoute> initialRoutes,
+    @Default([InitialAppRoute.shop]) List<InitialAppRoute> initialRoutes,
   }) = _LoadInitialResourceOutput;
 }

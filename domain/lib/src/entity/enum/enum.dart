@@ -3,6 +3,7 @@ import 'package:resources/resources.dart';
 import 'package:shared/shared.dart';
 
 enum InitialAppRoute {
+  shop,
   login,
   main,
 }
@@ -27,6 +28,10 @@ enum LanguageCode {
   ja(
     localeCode: LocaleConstants.ja,
     serverValue: ServerRequestResponseConstants.ja,
+  ),
+  vi(
+    localeCode: LocaleConstants.vi,
+    serverValue: ServerRequestResponseConstants.vi,
   );
 
   const LanguageCode({
@@ -36,7 +41,7 @@ enum LanguageCode {
   final String localeCode;
   final String serverValue;
 
-  static const defaultValue = en;
+  static const defaultValue = vi;
 }
 
 enum NotificationType {

@@ -1,3 +1,30 @@
+# Mini Shop
+
+Ứng dụng cửa hàng mini (Flutter, Bloc, Clean Architecture), dùng API [DummyJSON](https://dummyjson.com).
+
+- **Cửa hàng:** lưới sản phẩm, tải thêm khi cuộn, tìm kiếm sau 400 ms, thử lại khi lỗi.
+- **Giỏ hàng:** tăng, giảm, xóa, tạm tính, lưu trên máy, gửi giỏ và thử lại khi lỗi.
+
+| Phần | Vị trí |
+|---|---|
+| Màn hình và bloc | `app/lib/ui/shop`, `app/lib/ui/cart` |
+| Use case và entity | `domain/lib/src/usecase`, `domain/lib/src/entity` |
+| API và lưu giỏ | `data/lib/src/repository/shop_repository_impl.dart` |
+| Thiết kế | `docs/design` |
+
+## Chạy ứng dụng
+
+```
+fvm use
+make gen_env
+make sync
+make run_dev
+```
+
+Phần dưới là tài liệu của khuôn dự án.
+
+---
+
 # Tutorials for this project
 
 * English: https://medium.com/@NALSengineering/list/building-a-perfect-boilerplate-flutter-project-from-scratch-3c2b29d9dfa8
