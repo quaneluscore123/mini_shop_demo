@@ -7,7 +7,6 @@ import 'package:injectable/injectable.dart';
 import '../../../app.dart';
 import 'cart.dart';
 
-/// Lives as long as the app, so that every screen shares the same cart.
 @LazySingleton()
 class CartBloc extends BaseBloc<CartEvent, CartState> {
   CartBloc(
@@ -104,13 +103,10 @@ class CartBloc extends BaseBloc<CartEvent, CartState> {
       return;
     }
 
-    // Also drops the receipt or the error of the previous submit.
     emit(CartState(items: items));
     await _save(items);
   }
 
-  /// Saves one after the other, so that the latest cart always wins. A failed save keeps the cart
-  /// in memory, and the next change saves everything again.
   Future<void> _save(List<CartItem> items) {
     return _lastSave = _lastSave.then(
       (_) => runBlocCatching(
