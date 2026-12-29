@@ -5,6 +5,8 @@ import 'package:resources/resources.dart';
 
 import '../../app.dart';
 import 'bloc/login.dart';
+import 'widget/fake_login_button.dart';
+import 'widget/login_fields.dart';
 
 @RoutePage()
 class LoginPage extends StatefulWidget {
@@ -36,63 +38,49 @@ class _LoginPageState extends BasePageState<LoginPage, LoginBloc> {
         child: SingleChildScrollView(
           padding: EdgeInsets.all(Dimens.d16.responsive()),
           child: Column(
+            spacing: Dimens.d15.responsive(),
             children: [
-              AppTextField(
-                title: S.current.email,
-                hintText: S.current.email,
-                onChanged: (email) =>
+              LoginFields(
+                onEmailChanged: (email) =>
                     bloc.add(EmailTextFieldChanged(email: email)),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              SizedBox(height: Dimens.d24.responsive()),
-              AppTextField(
-                title: S.current.password,
-                hintText: S.current.password,
-                onChanged: (pass) =>
+                onPasswordChanged: (pass) =>
                     bloc.add(PasswordTextFieldChanged(password: pass)),
-                keyboardType: TextInputType.visiblePassword,
               ),
-              SizedBox(height: Dimens.d15.responsive()),
-              BlocBuilder<LoginBloc, LoginState>(
-                buildWhen: (previous, current) =>
-                    previous.onPageError != current.onPageError,
-                builder: (_, state) => Text(
-                  state.onPageError,
-                  style: AppTextStyles.s14w400Secondary(),
-                ),
-              ),
-              BlocBuilder<LoginBloc, LoginState>(
-                buildWhen: (previous, current) =>
-                    previous.isLoginButtonEnabled !=
-                    current.isLoginButtonEnabled,
-                builder: (context, state) {
-                  return ElevatedButton(
-                    onPressed: state.isLoginButtonEnabled
-                        ? () => bloc.add(const LoginButtonPressed())
-                        : null,
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(
-                          AppColors.current.primaryColor.withValues(
-                              alpha: state.isLoginButtonEnabled ? 1 : 0.5)),
+              Column(
+                children: [
+                  BlocBuilder<LoginBloc, LoginState>(
+                    buildWhen: (previous, current) =>
+                        previous.onPageError != current.onPageError,
+                    builder: (_, state) => Text(
+                      state.onPageError,
+                      style: AppTextStyles.s14w400Secondary(),
                     ),
-                    child: Text(
-                      S.current.login,
-                      style: AppTextStyles.s14w400Primary(),
-                    ),
-                  );
-                },
+                  ),
+                  BlocBuilder<LoginBloc, LoginState>(
+                    buildWhen: (previous, current) =>
+                        previous.isLoginButtonEnabled !=
+                        current.isLoginButtonEnabled,
+                    builder: (context, state) {
+                      return ElevatedButton(
+                        onPressed: state.isLoginButtonEnabled
+                            ? () => bloc.add(const LoginButtonPressed())
+                            : null,
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                              AppColors.current.primaryColor.withValues(
+                                  alpha: state.isLoginButtonEnabled ? 1 : 0.5)),
+                        ),
+                        child: Text(
+                          S.current.login,
+                          style: AppTextStyles.s14w400Primary(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
-              SizedBox(height: Dimens.d15.responsive()),
-              ElevatedButton(
+              FakeLoginButton(
                 onPressed: () => bloc.add(const FakeLoginButtonPressed()),
-                style: ButtonStyle(
-                  backgroundColor:
-                      WidgetStateProperty.all(AppColors.current.primaryColor),
-                ),
-                child: Text(
-                  S.current.fakeLogin,
-                  style: AppTextStyles.s14w400Primary(),
-                ),
               ),
             ],
           ),

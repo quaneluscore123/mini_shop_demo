@@ -6,6 +6,7 @@ import 'package:resources/resources.dart';
 
 import '../../app.dart';
 import 'bloc/my_page.dart';
+import 'widget/logout_button.dart';
 
 @RoutePage(name: 'MyPageRoute')
 class MyPagePage extends StatefulWidget {
@@ -24,54 +25,50 @@ class _MyPagePageState extends BasePageState<MyPagePage, MyPageBloc> {
       body: SafeArea(
         child: Center(
           child: Column(
+            spacing: Dimens.d15.responsive(),
             children: [
-              BlocBuilder<AppBloc, AppState>(
-                buildWhen: (previous, current) =>
-                    previous.isDarkTheme != current.isDarkTheme,
-                builder: (context, state) {
-                  return SwitchListTile.adaptive(
-                    title: Text(
-                      S.current.darkTheme,
-                      style: AppTextStyles.s14w400Primary(),
-                    ),
-                    tileColor: AppColors.current.primaryColor,
-                    value: state.isDarkTheme,
-                    onChanged: (isDarkTheme) => appBloc.add(
-                      AppThemeChanged(isDarkTheme: isDarkTheme),
-                    ),
-                  );
-                },
+              Column(
+                children: [
+                  BlocBuilder<AppBloc, AppState>(
+                    buildWhen: (previous, current) =>
+                        previous.isDarkTheme != current.isDarkTheme,
+                    builder: (context, state) {
+                      return SwitchListTile.adaptive(
+                        title: Text(
+                          S.current.darkTheme,
+                          style: AppTextStyles.s14w400Primary(),
+                        ),
+                        tileColor: AppColors.current.primaryColor,
+                        value: state.isDarkTheme,
+                        onChanged: (isDarkTheme) => appBloc.add(
+                          AppThemeChanged(isDarkTheme: isDarkTheme),
+                        ),
+                      );
+                    },
+                  ),
+                  BlocBuilder<AppBloc, AppState>(
+                    buildWhen: (previous, current) =>
+                        previous.languageCode != current.languageCode,
+                    builder: (context, state) {
+                      return SwitchListTile.adaptive(
+                        title: Text(
+                          S.current.japanese,
+                          style: AppTextStyles.s14w400Primary(),
+                        ),
+                        tileColor: AppColors.current.primaryColor,
+                        value: state.languageCode == LanguageCode.ja,
+                        onChanged: (isJa) => appBloc.add(
+                          AppLanguageChanged(
+                              languageCode:
+                                  isJa ? LanguageCode.ja : LanguageCode.en),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
-              BlocBuilder<AppBloc, AppState>(
-                buildWhen: (previous, current) =>
-                    previous.languageCode != current.languageCode,
-                builder: (context, state) {
-                  return SwitchListTile.adaptive(
-                    title: Text(
-                      S.current.japanese,
-                      style: AppTextStyles.s14w400Primary(),
-                    ),
-                    tileColor: AppColors.current.primaryColor,
-                    value: state.languageCode == LanguageCode.ja,
-                    onChanged: (isJa) => appBloc.add(
-                      AppLanguageChanged(
-                          languageCode:
-                              isJa ? LanguageCode.ja : LanguageCode.en),
-                    ),
-                  );
-                },
-              ),
-              SizedBox(height: Dimens.d15.responsive()),
-              ElevatedButton(
+              LogoutButton(
                 onPressed: () => bloc.add(const LogoutButtonPressed()),
-                style: ButtonStyle(
-                  backgroundColor:
-                      WidgetStateProperty.all(AppColors.current.primaryColor),
-                ),
-                child: Text(
-                  S.current.logout,
-                  style: AppTextStyles.s14w400Primary(),
-                ),
               ),
             ],
           ),

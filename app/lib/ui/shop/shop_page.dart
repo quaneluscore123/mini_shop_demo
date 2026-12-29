@@ -9,6 +9,7 @@ import '../../app.dart';
 import 'bloc/shop.dart';
 import 'widget/cart_button.dart';
 import 'widget/product_card.dart';
+import 'widget/shop_list_footer.dart';
 import 'widget/shop_search_field.dart';
 
 @RoutePage()
@@ -190,48 +191,14 @@ class _ShopPageState extends BasePageState<ShopPage, ShopBloc> {
         ),
         SliverSafeArea(
           top: false,
-          sliver: SliverToBoxAdapter(child: _buildFooter(state)),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFooter(ShopState state) {
-    if (state.isLoadMoreFailed) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: Dimens.d20.responsive()),
-        child: Column(
-          children: [
-            Text(S.current.loadMoreFailed, style: ShopTextStyles.body()),
-            TextButton(
-              onPressed: () => bloc.add(const ShopNextPageRequested(isRetry: true)),
-              style: TextButton.styleFrom(foregroundColor: ShopColors.primary),
-              child: Text(S.current.tryAgain),
-            ),
-          ],
-        ),
-      );
-    }
-    if (!state.isLoadingMore) {
-      return SizedBox(height: Dimens.d20.responsive());
-    }
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: Dimens.d40.responsive()),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox.square(
-            dimension: Dimens.d18.responsive(),
-            child: CircularProgressIndicator(
-              strokeWidth: Dimens.d3.responsive(),
-              color: ShopColors.primary,
+          sliver: SliverToBoxAdapter(
+            child: ShopListFooter(
+              state: state,
+              onRetried: () => bloc.add(const ShopNextPageRequested(isRetry: true)),
             ),
           ),
-          SizedBox(width: Dimens.d14.responsive()),
-          Text(S.current.loadingMore, style: ShopTextStyles.body()),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

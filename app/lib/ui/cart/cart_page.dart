@@ -7,11 +7,11 @@ import 'package:resources/resources.dart';
 
 import '../../app.dart';
 import 'bloc/cart.dart';
+import 'widget/cart_header.dart';
 import 'widget/cart_item_card.dart';
 import 'widget/cart_summary.dart';
 import 'widget/submit_error_banner.dart';
 
-/// Shows the app wide [CartBloc], so unlike other pages it does not own a bloc.
 @RoutePage()
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -35,7 +35,7 @@ class CartPage extends StatelessWidget {
             bottom: false,
             child: Column(
               children: [
-                _buildHeader(context),
+                const CartHeader(),
                 Expanded(
                   child: BlocBuilder<CartBloc, CartState>(
                     buildWhen: (previous, current) => previous != current,
@@ -46,32 +46,6 @@ class CartPage extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Dimens.d10.responsive(),
-        Dimens.d6.responsive(),
-        Dimens.d20.responsive(),
-        Dimens.d12.responsive(),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back,
-              size: Dimens.d32.responsive(),
-              color: ShopColors.text,
-            ),
-          ),
-          SizedBox(width: Dimens.d6.responsive()),
-          Text(S.current.cart, style: ShopTextStyles.title()),
-        ],
       ),
     );
   }
