@@ -53,7 +53,7 @@ class CommonPagingController<T> implements Disposable {
       return;
     }
 
-    _updateState(_state.copyWith(isLoading: true));
+    _updateState(_state.copyWith(isLoading: true, error: null));
     _onLoadMore?.call();
   }
 

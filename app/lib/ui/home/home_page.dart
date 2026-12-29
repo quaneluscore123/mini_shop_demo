@@ -33,22 +33,19 @@ class _HomePageState extends BasePageState<HomePage, HomeBloc> {
 
   @override
   Widget buildPageListeners({required Widget child}) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<HomeBloc, HomeState>(
-          listenWhen: (previous, current) => previous.users != current.users,
-          listener: (context, state) {
-            _pagingController.appendLoadMoreOutput(state.users);
-          },
-        ),
-        BlocListener<HomeBloc, HomeState>(
-          listenWhen: (previous, current) =>
-              previous.loadUsersException != current.loadUsersException,
-          listener: (context, state) {
-            _pagingController.error = state.loadUsersException;
-          },
-        ),
-      ],
+    return BlocListener<HomeBloc, HomeState>(
+      listenWhen: (previous, current) =>
+          previous.users != current.users ||
+          (current.loadUsersException != null &&
+              previous.loadUsersException != current.loadUsersException),
+      listener: (context, state) {
+        final exception = state.loadUsersException;
+        if (exception != null) {
+          _pagingController.error = exception;
+        } else {
+          _pagingController.appendLoadMoreOutput(state.users);
+        }
+      },
       child: child,
     );
   }
@@ -124,7 +121,6 @@ class _LoadingItem extends StatelessWidget {
   }
 }
 
-/// Because [PagedListView] does not expose the [itemCount] property, itemCount = 0 on the first load and thus the Shimmer loading effect can not work. We need to create a fake ListView for the first load.
 class _ListViewLoader extends StatelessWidget {
   const _ListViewLoader();
 
