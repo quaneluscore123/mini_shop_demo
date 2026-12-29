@@ -79,20 +79,24 @@ class _AddButton extends StatelessWidget {
       buildWhen: (previous, current) => previous.isSubmitting != current.isSubmitting,
       builder: (context, state) => SizedBox.square(
         dimension: Dimens.d38.responsive(),
-        child: IconButton.filled(
-          tooltip: S.current.addToCart(product.title),
-          padding: EdgeInsets.zero,
-          style: IconButton.styleFrom(
-            backgroundColor: ShopColors.primary,
-            foregroundColor: ShopColors.onPrimary,
-            disabledBackgroundColor: ShopColors.disabled,
-            disabledForegroundColor: ShopColors.onPrimary,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        child: PressableShadow.circle(
+          shadowColor: state.isSubmitting ? ShopColors.disabledShadow : ShopColors.primaryShadow,
+          isEnabled: !state.isSubmitting,
+          child: IconButton.filled(
+            tooltip: S.current.addToCart(product.title),
+            padding: EdgeInsets.zero,
+            style: IconButton.styleFrom(
+              backgroundColor: ShopColors.primary,
+              foregroundColor: ShopColors.onPrimary,
+              disabledBackgroundColor: ShopColors.disabled,
+              disabledForegroundColor: ShopColors.onPrimary,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: state.isSubmitting
+                ? null
+                : () => context.read<CartBloc>().add(CartProductAdded(product: product)),
+            icon: Icon(Icons.add, size: Dimens.d24.responsive()),
           ),
-          onPressed: state.isSubmitting
-              ? null
-              : () => context.read<CartBloc>().add(CartProductAdded(product: product)),
-          icon: Icon(Icons.add, size: Dimens.d24.responsive()),
         ),
       ),
     );

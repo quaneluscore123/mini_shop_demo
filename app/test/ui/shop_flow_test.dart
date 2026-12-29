@@ -255,6 +255,52 @@ void main() {
     });
   });
 
+  group('press effect', () {
+    Future<void> expectSinks(WidgetTester tester, Finder target, double shadowY) async {
+      final box = find.descendant(
+        of: find.ancestor(of: target, matching: find.byType(PressableShadow)).first,
+        matching: find.byType(DecoratedBox),
+      );
+      double shadow() {
+        final decoration = tester.widget<DecoratedBox>(box.first).decoration as BoxDecoration;
+
+        return decoration.boxShadow!.single.offset.dy;
+      }
+
+      final top = tester.getTopLeft(target).dy;
+      expect(shadow(), shadowY);
+
+      final gesture = await tester.startGesture(tester.getCenter(target));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(shadow(), 0);
+      expect(tester.getTopLeft(target).dy - top, moreOrLessEquals(shadowY, epsilon: 0.01));
+
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(shadow(), shadowY);
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sinks a circle by 2', (tester) async {
+      await pumpPage(tester, const ShopPage());
+      await expectSinks(tester, find.byIcon(Icons.add).first, Dimens.d2.responsive());
+      await expectSinks(
+        tester,
+        find.byIcon(Icons.shopping_bag_outlined),
+        Dimens.d2.responsive(),
+      );
+    });
+
+    testWidgets('sinks other buttons by 4', (tester) async {
+      await pumpPage(tester, const CartPage());
+      await restoreCart(tester);
+      await expectSinks(tester, find.text('Gửi giỏ hàng'), Dimens.d4.responsive());
+    });
+  });
+
   group('cart', () {
     testWidgets('shows totals, locks minus at one, edits and empties', (tester) async {
       await pumpPage(tester, const CartPage());

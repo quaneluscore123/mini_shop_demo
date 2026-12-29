@@ -17,7 +17,7 @@ class CartHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          IconButton(
+          CircleIconButton(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.of(context).maybePop(),
             icon: Icon(

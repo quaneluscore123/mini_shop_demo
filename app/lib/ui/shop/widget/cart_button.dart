@@ -15,7 +15,7 @@ class CartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CartBloc, CartState>(
       buildWhen: (previous, current) => previous.totalQuantity != current.totalQuantity,
-      builder: (context, state) => IconButton(
+      builder: (context, state) => CircleIconButton(
         tooltip: S.current.cart,
         onPressed: onPressed,
         icon: Badge(

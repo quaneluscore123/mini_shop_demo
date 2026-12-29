@@ -18,35 +18,43 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = Dimens.d16.responsive();
+    final isEnabled = !isLoading && onPressed != null;
+
     return SizedBox(
       width: double.infinity,
       height: Dimens.d56.responsive(),
-      child: FilledButton(
-        onPressed: isLoading ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: ShopColors.primary,
-          foregroundColor: ShopColors.onPrimary,
-          disabledBackgroundColor: isLoading ? ShopColors.primary : ShopColors.disabled,
-          disabledForegroundColor: ShopColors.onPrimary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Dimens.d16.responsive()),
+      child: PressableShadow(
+        borderRadius: radius,
+        shadowColor: isEnabled || isLoading ? ShopColors.primaryShadow : ShopColors.disabledShadow,
+        isEnabled: isEnabled,
+        child: FilledButton(
+          onPressed: isLoading ? null : onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: ShopColors.primary,
+            foregroundColor: ShopColors.onPrimary,
+            disabledBackgroundColor: isLoading ? ShopColors.primary : ShopColors.disabled,
+            disabledForegroundColor: ShopColors.onPrimary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radius),
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isLoading) ...[
-              SizedBox.square(
-                dimension: Dimens.d18.responsive(),
-                child: CircularProgressIndicator(
-                  strokeWidth: Dimens.d2.responsive(),
-                  color: ShopColors.onPrimary,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isLoading) ...[
+                SizedBox.square(
+                  dimension: Dimens.d18.responsive(),
+                  child: CircularProgressIndicator(
+                    strokeWidth: Dimens.d2.responsive(),
+                    color: ShopColors.onPrimary,
+                  ),
                 ),
-              ),
-              SizedBox(width: Dimens.d12.responsive()),
+                SizedBox(width: Dimens.d12.responsive()),
+              ],
+              Text(text, style: ShopTextStyles.button()),
             ],
-            Text(text, style: ShopTextStyles.button()),
-          ],
+          ),
         ),
       ),
     );
