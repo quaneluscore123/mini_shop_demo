@@ -16,4 +16,28 @@ class DummyJsonApiClient extends RestApiClient {
           ),
           successResponseMapperType: SuccessResponseMapperType.jsonObject,
         );
+
+  Future<T> requestObject<T extends Object>({
+    required RestMethod method,
+    required String path,
+    required T Function(Map<String, Object?> json) fromJson,
+    Map<String, Object?>? queryParameters,
+    Object? body,
+    Options? options,
+  }) async {
+    final result = await request<T, T>(
+      method: method,
+      path: path,
+      queryParameters: queryParameters,
+      body: body,
+      options: options,
+      decoder: (json) => fromJson(json as Map<String, Object?>),
+    );
+    if (result == null) {
+      // The response is empty or is not a JSON object.
+      throw const RemoteException(kind: RemoteExceptionKind.decodeError);
+    }
+
+    return result;
+  }
 }

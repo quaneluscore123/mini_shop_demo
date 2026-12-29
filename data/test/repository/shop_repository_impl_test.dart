@@ -115,6 +115,50 @@ void main() {
       expect(result.data, isEmpty);
       expect(result.total, 0);
     });
+
+    final validProduct = {'id': 1, 'title': 'Mascara', 'price': 9.99};
+    final invalidResponses = <String, Object>{
+      'the response is not an object': <Object>[],
+      'products is missing': {'total': 1},
+      'products has the wrong type': {'products': 'none', 'total': 1},
+      for (final key in validProduct.keys)
+        'a product has no $key': {
+          'products': [
+            {...validProduct}..remove(key),
+          ],
+          'total': 1,
+        },
+      'a price is a text': {
+        'products': [
+          {...validProduct, 'price': '9.99'},
+        ],
+        'total': 1,
+      },
+    };
+    invalidResponses.forEach((description, response) {
+      test('reports a decode error when $description', () async {
+        adapter.response = response;
+
+        await expectLater(
+          repository.getProducts(query: '', limit: 12, skip: 0),
+          throwsA(
+            isA<RemoteException>()
+                .having((e) => e.kind, 'kind', RemoteExceptionKind.decodeError),
+          ),
+        );
+      });
+    });
+
+    test('accepts a product without a picture', () async {
+      adapter.response = {
+        'products': [validProduct],
+        'total': 1,
+      };
+
+      final result = await repository.getProducts(query: '', limit: 12, skip: 0);
+
+      expect(result.data.single.thumbnail, isEmpty);
+    });
   });
 
   group('submitCart', () {

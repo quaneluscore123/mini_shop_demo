@@ -8,9 +8,9 @@ sealed class ApiProductData with _$ApiProductData {
   const ApiProductData._();
 
   const factory ApiProductData({
-    @JsonKey(name: 'id') int? id,
-    @JsonKey(name: 'title') String? title,
-    @JsonKey(name: 'price') double? price,
+    @JsonKey(name: 'id') required int id,
+    @JsonKey(name: 'title') required String title,
+    @JsonKey(name: 'price') required double price,
     @JsonKey(name: 'thumbnail') String? thumbnail,
   }) = _ApiProductData;
 

@@ -11,35 +11,33 @@ class ShopApiService {
 
   static const _userId = 1;
 
-  Future<ApiProductPageData?> getProducts({
+  Future<ApiProductPageData> getProducts({
     required int limit,
     required int skip,
   }) {
-    return _client.request(
+    return _client.requestObject(
       method: RestMethod.get,
       path: '/products',
       queryParameters: {'limit': limit, 'skip': skip},
-      decoder: (json) => ApiProductPageData.fromJson(json as Map<String, dynamic>),
+      fromJson: ApiProductPageData.fromJson,
     );
   }
 
-  Future<ApiProductPageData?> searchProducts({
+  Future<ApiProductPageData> searchProducts({
     required String query,
     required int limit,
     required int skip,
   }) {
-    return _client.request(
+    return _client.requestObject(
       method: RestMethod.get,
       path: '/products/search',
-      // Dio percent-encodes the query.
       queryParameters: {'q': query, 'limit': limit, 'skip': skip},
-      decoder: (json) => ApiProductPageData.fromJson(json as Map<String, dynamic>),
+      fromJson: ApiProductPageData.fromJson,
     );
   }
 
-  /// [quantities] maps each product id to its quantity.
-  Future<ApiCartReceiptData?> addCart(Map<int, int> quantities) {
-    return _client.request(
+  Future<ApiCartReceiptData> addCart(Map<int, int> quantities) {
+    return _client.requestObject(
       method: RestMethod.post,
       path: '/carts/add',
       body: {
@@ -49,7 +47,7 @@ class ShopApiService {
         ],
       },
       options: Options(contentType: Headers.jsonContentType),
-      decoder: (json) => ApiCartReceiptData.fromJson(json as Map<String, dynamic>),
+      fromJson: ApiCartReceiptData.fromJson,
     );
   }
 }

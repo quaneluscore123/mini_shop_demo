@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
-import 'package:shared/shared.dart';
 
 import '../../data.dart';
 
@@ -27,9 +26,6 @@ class ShopRepositoryImpl implements ShopRepository {
     final response = query.isEmpty
         ? await _shopApiService.getProducts(limit: limit, skip: skip)
         : await _shopApiService.searchProducts(query: query, limit: limit, skip: skip);
-    if (response == null) {
-      throw const RemoteException(kind: RemoteExceptionKind.decodeError);
-    }
 
     return PagedList(
       data: _productDataMapper.mapToListEntity(response.products),
@@ -39,12 +35,10 @@ class ShopRepositoryImpl implements ShopRepository {
 
   @override
   Future<CartReceipt> submitCart(List<CartItem> items) async {
+    // throw const RemoteException(kind: RemoteExceptionKind.network);
     final response = await _shopApiService.addCart({
       for (final item in items) item.product.id: item.quantity,
     });
-    if (response == null) {
-      throw const RemoteException(kind: RemoteExceptionKind.decodeError);
-    }
 
     return CartReceipt(id: response.id, totalQuantity: response.totalQuantity);
   }
