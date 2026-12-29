@@ -9,6 +9,7 @@ import '../../app.dart';
 import 'bloc/shop.dart';
 import 'widget/cart_button.dart';
 import 'widget/product_card.dart';
+import 'widget/product_row.dart';
 import 'widget/shop_list_footer.dart';
 import 'widget/shop_search_field.dart';
 
@@ -73,7 +74,7 @@ class _ShopPageState extends BasePageState<ShopPage, ShopBloc> {
     final horizontalPadding = EdgeInsets.symmetric(horizontal: Dimens.d20.responsive());
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.red),
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
@@ -110,7 +111,7 @@ class _ShopPageState extends BasePageState<ShopPage, ShopBloc> {
                 Expanded(
                   child: BlocBuilder<ShopBloc, ShopState>(
                     buildWhen: (previous, current) => previous != current,
-                    builder: (context, state) => _buildContent(state),
+                    builder: (context, state) => _buildContent(context, state),
                   ),
                 ),
               ],
@@ -121,7 +122,7 @@ class _ShopPageState extends BasePageState<ShopPage, ShopBloc> {
     );
   }
 
-  Widget _buildContent(ShopState state) {
+  Widget _buildContent(BuildContext context, ShopState state) {
     switch (state.status) {
       case ShopStatus.loading:
         return const Center(
@@ -152,53 +153,46 @@ class _ShopPageState extends BasePageState<ShopPage, ShopBloc> {
                 buttonText: S.current.clearSearch,
                 onButtonPressed: _clearSearch,
               )
-            : _buildProducts(state);
+            : _buildProducts(context, state);
     }
   }
 
-  Widget _buildProducts(ShopState state) {
-    return CustomScrollView(
+  Widget _buildProducts(BuildContext context, ShopState state) {
+    const columnCount = ProductRow.columnCount;
+    final products = state.products;
+    final rowCount = (products.length / columnCount).ceil();
+
+    return ListView.builder(
       controller: _scrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            Dimens.d20.responsive(),
-            Dimens.d20.responsive(),
-            Dimens.d20.responsive(),
-            Dimens.d16.responsive(),
-          ),
-          sliver: SliverToBoxAdapter(
+      padding: EdgeInsets.fromLTRB(
+        Dimens.d20.responsive(),
+        Dimens.d20.responsive(),
+        Dimens.d20.responsive(),
+        MediaQuery.paddingOf(context).bottom,
+      ),
+      itemCount: rowCount + 2,
+      itemBuilder: (_, index) {
+        if (index == 0) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: Dimens.d16.responsive()),
             child: Text(S.current.products, style: ShopTextStyles.section()),
-          ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: Dimens.d20.responsive()),
-          sliver: SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: Dimens.d12.responsive(),
-              mainAxisSpacing: Dimens.d14.responsive(),
-              mainAxisExtent: ProductCard.height,
-            ),
-            itemCount: state.products.length,
-            itemBuilder: (context, index) {
-              final product = state.products[index];
+          );
+        }
+        if (index > rowCount) {
+          return ShopListFooter(
+            state: state,
+            onRetried: () => bloc.add(const ShopNextPageRequested(isRetry: true)),
+          );
+        }
 
-              return ProductCard(key: ValueKey(product.id), product: product);
-            },
+        return Padding(
+          padding: EdgeInsets.only(top: index == 1 ? 0 : Dimens.d14.responsive()),
+          child: ProductRow(
+            products: products.skip((index - 1) * columnCount).take(columnCount).toList(),
           ),
-        ),
-        SliverSafeArea(
-          top: false,
-          sliver: SliverToBoxAdapter(
-            child: ShopListFooter(
-              state: state,
-              onRetried: () => bloc.add(const ShopNextPageRequested(isRetry: true)),
-            ),
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 }

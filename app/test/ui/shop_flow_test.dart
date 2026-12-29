@@ -179,10 +179,10 @@ void main() {
       final nextPage = Completer<PagedList<Product>>();
       when(() => repository.getProducts(query: '', limit: 12, skip: 12))
           .thenAnswer((_) => nextPage.future);
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Đang tải thêm...'), findsOneWidget);
       await screenshot(tester, '01');
@@ -234,10 +234,10 @@ void main() {
       await tester.enterText(find.byType(TextField), 'fruit');
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
       final scrollable = find.descendant(
-        of: find.byType(CustomScrollView),
+        of: find.byType(ListView),
         matching: find.byType(Scrollable),
       );
       final position = tester.state<ScrollableState>(scrollable).position.pixels;
